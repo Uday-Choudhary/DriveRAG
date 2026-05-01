@@ -23,6 +23,13 @@ import groq
 import streamlit as st
 from dotenv import load_dotenv
 
+# Limit PyTorch threads to prevent Out Of Memory (OOM) errors on Render Free Tier
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["OPENBLAS_NUM_THREADS"] = "1"
+os.environ["VECLIB_MAXIMUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
+
 # ── Path & env setup ──────────────────────────────────────────────────────────
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
@@ -41,6 +48,17 @@ try:
 except Exception:
     # st.secrets raises an error if secrets.toml is missing (e.g. running locally)
     pass
+
+# Write Google credentials from standard environment variables (Render/Docker deployment)
+_creds_env = os.getenv("GOOGLE_CREDENTIALS_JSON")
+_token_env = os.getenv("GOOGLE_TOKEN_JSON")
+_creds_path = ROOT / "credentials.json"
+_token_path = ROOT / "token.json"
+
+if _creds_env and not _creds_path.exists():
+    _creds_path.write_text(_creds_env)
+if _token_env and not _token_path.exists():
+    _token_path.write_text(_token_env)
 
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(

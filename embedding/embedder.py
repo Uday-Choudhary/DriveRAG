@@ -23,7 +23,7 @@ from sentence_transformers import SentenceTransformer
 logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "all-MiniLM-L6-v2"
-_DEFAULT_BATCH_SIZE = 64
+_DEFAULT_BATCH_SIZE = 16  # Reduced from 64 to prevent OOM on 512MB RAM instances (Render Free Tier)
 
 
 class EmbeddingService:

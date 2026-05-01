@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: driverag
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "streamlit run streamlit_app.py --server.port $PORT"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GDRIVE_FOLDER_ID
+        sync: false
+      - key: TRANSFORMERS_VERBOSITY
+        value: error

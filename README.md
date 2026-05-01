@@ -317,14 +317,17 @@ Response:
 
 ---
 
-## Docker Deployment
+## Render Deployment (Native Python)
 
-```bash
-docker compose up --build
-```
+Deploying to Render is fully supported using the provided `render.yaml` file.
 
-The Streamlit UI is served on `http://localhost:8501`.
-The `store/` directory is mounted as a volume so the FAISS index and SQLite database persist between container restarts.
+1. Push your repository to GitHub.
+2. Go to [dashboard.render.com](https://dashboard.render.com) > **New > Blueprint**.
+3. Connect your repository. Render will automatically detect `render.yaml` and configure your web service.
+4. Add your Groq API Key and Folder ID as Environment Variables in the Render Dashboard.
+5. Create two **Secret Files** in Render named `credentials.json` and `token.json` and paste your local file contents into them.
+
+For a comprehensive step-by-step deployment guide, see the [DEPLOYMENT.md](DEPLOYMENT.md) file.
 
 ---
 
