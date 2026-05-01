@@ -1,27 +1,27 @@
 # ✅ Task Breakdown — DriveRAG
 
 ## Phase 1 — Project Setup
-- [ ] Initialize Git repository with clean folder structure
-- [ ] Set up Python virtual environment
-- [ ] Create `requirements.txt` / `pyproject.toml`
-- [ ] Set up `.env` for secrets (Google credentials, OpenAI API key)
-- [ ] Write base `README.md` skeleton
-- [ ] Configure Docker + `docker-compose.yml` (bonus)
+- [x] Initialize Git repository with clean folder structure
+- [x] Set up Python virtual environment
+- [x] Create `requirements.txt` / `pyproject.toml`
+- [x] Set up `.env` for secrets (Google credentials, OpenAI API key)
+- [x] Write base `README.md` skeleton
+- [x] Configure Docker + `docker-compose.yml` (bonus)
 
 ---
 
 ## Phase 2 — Google Drive Connector (`connectors/`)
 > ✅ Use **LangChain `GoogleDriveLoader`** here — saves OAuth + export boilerplate
 
-- [ ] Create a Google Cloud project and enable Drive API
-- [ ] Set up OAuth 2.0 credentials and download `credentials.json`
-- [ ] Install and configure `langchain-community` + `google-api-python-client`
-- [ ] Implement `DriveConnector` class wrapping `GoogleDriveLoader`:
-  - [ ] Load PDFs, Google Docs, and TXT files from a target folder
-  - [ ] Extract `file_id`, `file_name`, `mime_type`, `modified_at` from loader metadata
-  - [ ] Save raw documents locally for processing
-- [ ] Implement `POST /sync-drive` API endpoint
-- [ ] Add incremental sync logic — track last-synced timestamps in a local JSON/SQLite state file *(strong candidate)*
+- [x] Create a Google Cloud project and enable Drive API
+- [x] Set up OAuth 2.0 credentials and download `credentials.json`
+- [x] Install and configure `langchain-community` + `google-api-python-client`
+- [x] Implement `DriveConnector` class wrapping `GoogleDriveLoader`:
+  - [x] Load PDFs, Google Docs, and TXT files from a target folder
+  - [x] Extract `file_id`, `file_name`, `mime_type`, `modified_at` from loader metadata
+  - [x] Save raw documents locally for processing
+- [x] Implement `POST /sync-drive` API endpoint
+- [x] Add incremental sync logic — track last-synced timestamps in a local JSON/SQLite state file *(strong candidate)*
 
 ```python
 from langchain_community.document_loaders import GoogleDriveLoader
@@ -39,11 +39,11 @@ docs = loader.load()  # Returns LangChain Document objects
 ## Phase 3 — Document Processing (`processing/`)
 > ✅ Use **LangChain `RecursiveCharacterTextSplitter`** here — paragraph-aware, battle-tested
 
-- [ ] Receive loaded `Document` objects from the Drive connector
-- [ ] Apply text cleaning (strip extra whitespace, encoding issues)
-- [ ] Implement chunking using `RecursiveCharacterTextSplitter`:
-  - [ ] `chunk_size=400`, `chunk_overlap=50` (token-aware)
-  - [ ] Attach metadata per chunk: `doc_id`, `file_name`, `source=gdrive`, `chunk_index`
+- [x] Receive loaded `Document` objects from the Drive connector
+- [x] Apply text cleaning (strip extra whitespace, encoding issues)
+- [x] Implement chunking using `RecursiveCharacterTextSplitter`:
+  - [x] `chunk_size=400`, `chunk_overlap=50` (token-aware)
+  - [x] Attach metadata per chunk: `doc_id`, `file_name`, `source=gdrive`, `chunk_index`
 
 ```python
 from langchain.text_splitter import RecursiveCharacterTextSplitter
@@ -61,12 +61,12 @@ chunks = splitter.split_documents(docs)
 ## Phase 4 — Embedding Layer (`embedding/`)
 > ✅ **Custom implementation** — no LangChain wrappers
 
-- [ ] Implement `EmbeddingService` class using `sentence-transformers`:
-  - [ ] Load `all-MiniLM-L6-v2` model
-  - [ ] `embed_batch(texts: list[str]) -> list[np.ndarray]`
-  - [ ] `embed_query(text: str) -> np.ndarray`
-- [ ] Use batch processing: `model.encode(texts, batch_size=64)`
-- [ ] Log embedding time for performance visibility
+- [x] Implement `EmbeddingService` class using `sentence-transformers`:
+  - [x] Load `all-MiniLM-L6-v2` model
+  - [x] `embed_batch(texts: list[str]) -> list[np.ndarray]`
+  - [x] `embed_query(text: str) -> np.ndarray`
+- [x] Use batch processing: `model.encode(texts, batch_size=64)`
+- [x] Log embedding time for performance visibility
 
 ```python
 from sentence_transformers import SentenceTransformer
@@ -87,13 +87,13 @@ class EmbeddingService:
 ## Phase 5 — Storage & Search Layer (`search/`)
 > ✅ **Custom implementation** — no LangChain wrappers
 
-- [ ] Implement `VectorStore` class using `faiss-cpu`:
-  - [ ] `upsert(chunks, embeddings, metadata_list)` — add to FAISS index + SQLite sidecar
-  - [ ] `search(query_embedding, top_k=5)` — return top chunks with metadata
-  - [ ] `delete_by_doc_id(doc_id)` — support re-sync of changed files
-- [ ] Persist FAISS index to disk: `faiss.write_index(index, "store/drive.index")`
-- [ ] Store `chunk_text`, `doc_id`, `file_name`, `chunk_index` in SQLite alongside FAISS
-- [ ] Add metadata filtering support *(exceptional)*
+- [x] Implement `VectorStore` class using `faiss-cpu`:
+  - [x] `upsert(chunks, embeddings, metadata_list)` — add to FAISS index + SQLite sidecar
+  - [x] `search(query_embedding, top_k=5)` — return top chunks with metadata
+  - [x] `delete_by_doc_id(doc_id)` — support re-sync of changed files
+- [x] Persist FAISS index to disk: `faiss.write_index(index, "store/drive.index")`
+- [x] Store `chunk_text`, `doc_id`, `file_name`, `chunk_index` in SQLite alongside FAISS
+- [x] Add metadata filtering support *(exceptional)*
 
 ```python
 import faiss
@@ -120,15 +120,15 @@ class VectorStore:
 ## Phase 6 — RAG Query System (`api/`)
 > ✅ **Custom implementation** — direct OpenAI SDK call, no LangChain chains
 
-- [ ] Implement `POST /ask` endpoint:
-  - [ ] Accept `{ "query": "..." }`
-  - [ ] Embed the query using `EmbeddingService`
-  - [ ] Retrieve top-k chunks using `VectorStore.search()`
-  - [ ] Build context string from retrieved chunk texts
-  - [ ] Call OpenAI API directly with a custom prompt
-  - [ ] Extract source filenames from retrieved chunk metadata
-  - [ ] Return `{ "answer": "...", "sources": ["doc1.pdf", ...] }`
-- [ ] Add query-level caching (hash query → skip re-embedding on repeat) *(exceptional)*
+- [x] Implement `POST /ask` endpoint:
+  - [x] Accept `{ "query": "..." }`
+  - [x] Embed the query using `EmbeddingService`
+  - [x] Retrieve top-k chunks using `VectorStore.search()`
+  - [x] Build context string from retrieved chunk texts
+  - [x] Call OpenAI API directly with a custom prompt
+  - [x] Extract source filenames from retrieved chunk metadata
+  - [x] Return `{ "answer": "...", "sources": ["doc1.pdf", ...] }`
+- [x] Add query-level caching (hash query → skip re-embedding on repeat) *(exceptional)*
 
 ```python
 import openai
@@ -156,20 +156,20 @@ def generate_answer(query: str, context_chunks: list) -> dict:
 ---
 
 ## Phase 7 — API Finalization (`api/`)
-- [ ] Set up FastAPI app with proper routing
-- [ ] Add Pydantic request/response models
-- [ ] Add error handling (empty results, API failures, missing credentials)
-- [ ] Add structured logging throughout the pipeline
-- [ ] Verify Swagger docs work at `/docs`
+- [x] Set up FastAPI app with proper routing
+- [x] Add Pydantic request/response models
+- [x] Add error handling (empty results, API failures, missing credentials)
+- [x] Add structured logging throughout the pipeline
+- [x] Verify Swagger docs work at `/docs`
 
 ---
 
 ## Phase 8 — Testing & Docs
-- [ ] Upload 2–3 sample documents (policy, SOP, FAQ)
-- [ ] Run 5+ test queries and capture outputs
-- [ ] Document sample Q&A pairs in `README.md`
-- [ ] Write architecture diagram in README
-- [ ] Final cleanup: remove hardcoded secrets, finalize `.gitignore`
+- [x] Upload 2–3 sample documents (policy, SOP, FAQ)
+- [x] Run 5+ test queries and capture outputs
+- [x] Document sample Q&A pairs in `README.md`
+- [x] Write architecture diagram in README
+- [x] Final cleanup: remove hardcoded secrets, finalize `.gitignore`
 
 ---
 

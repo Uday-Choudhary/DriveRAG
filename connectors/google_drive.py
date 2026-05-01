@@ -104,12 +104,20 @@ class DriveConnector:
             incremental,
         )
 
+        # Workaround for LangChain's GoogleDriveLoader logic:
+        # It only triggers the local OAuth browser flow if GOOGLE_APPLICATION_CREDENTIALS
+        # is present in os.environ. Otherwise, it tries to use application default credentials.
+        if "GOOGLE_APPLICATION_CREDENTIALS" not in os.environ:
+            os.environ["GOOGLE_APPLICATION_CREDENTIALS"] = self.credentials_path
+
         loader = GoogleDriveLoader(
             folder_id=self.folder_id,
             credentials_path=self.credentials_path,
             token_path=self.token_path,
             recursive=True,
-            file_types=["document", "pdf"],  # sheet = Google Sheets (optional)
+            file_types=["document", "pdf"],
+            # drive.readonly: read any file in Drive (not just app-created ones)
+            scopes=["https://www.googleapis.com/auth/drive.readonly"],
         )
 
         try:

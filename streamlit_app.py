@@ -28,6 +28,20 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT))
 load_dotenv(ROOT / ".env")
 
+# ── Cloud Deployment Secrets Injection ────────────────────────────────────────
+# Write Google credentials from Streamlit secrets (cloud deployment only)
+try:
+    if hasattr(st, "secrets") and "google" in st.secrets:
+        _creds_path = ROOT / "credentials.json"
+        _token_path = ROOT / "token.json"
+        if not _creds_path.exists() and st.secrets.google.get("credentials_json"):
+            _creds_path.write_text(st.secrets.google.credentials_json)
+        if not _token_path.exists() and st.secrets.google.get("token_json"):
+            _token_path.write_text(st.secrets.google.token_json)
+except Exception:
+    # st.secrets raises an error if secrets.toml is missing (e.g. running locally)
+    pass
+
 # ── Page config ───────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="DriveRAG — AI over your Google Drive",
