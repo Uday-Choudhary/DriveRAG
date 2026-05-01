@@ -1,0 +1,23 @@
+version: "3.9"
+
+services:
+  driverag:
+    build: .
+    container_name: driverag-api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      # Mount store directory so FAISS index and SQLite DB persist between restarts
+      - ./store:/app/store
+      # Mount OAuth credentials
+      - ./credentials.json:/app/credentials.json:ro
+      - ./token.json:/app/token.json
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s

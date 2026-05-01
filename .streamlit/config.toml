@@ -1,0 +1,12 @@
+[server]
+# Disable file watcher — prevents Streamlit from scanning all of transformers'
+# image processing modules (which need torchvision, which we don't use).
+# This eliminates the "ModuleNotFoundError: No module named 'torchvision'" noise.
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[logger]
+# Suppress INFO-level logs from Streamlit itself; keep WARNING and above
+level = "warning"
