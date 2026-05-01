@@ -23,7 +23,7 @@ from sentence_transformers import SentenceTransformer
 logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "all-MiniLM-L6-v2"
-_DEFAULT_BATCH_SIZE = 16  # Reduced from 64 to prevent OOM on 512MB RAM instances (Render Free Tier)
+_DEFAULT_BATCH_SIZE = 2  # Extremely small batch size to fit in 512MB RAM
 
 
 class EmbeddingService:
@@ -50,9 +50,18 @@ class EmbeddingService:
         self.model_name = model_name
         self.batch_size = batch_size
 
+        import gc
+        import torch
+        torch.set_num_threads(1)
+        gc.collect()
+
         logger.info("Loading embedding model: %s", model_name)
         t0 = time.perf_counter()
         self._model = SentenceTransformer(model_name)
+        
+        # Free memory immediately after model load
+        gc.collect()
+        
         # get_embedding_dimension() is the new name in sentence-transformers v5+
         self.dim: int = (
             self._model.get_embedding_dimension()
@@ -91,12 +100,17 @@ class EmbeddingService:
         )
         t0 = time.perf_counter()
 
+        import gc
+        gc.collect()
+
         embeddings: np.ndarray = self._model.encode(
             texts,
             batch_size=self.batch_size,
             show_progress_bar=len(texts) > 100,
             convert_to_numpy=True,
         )
+
+        gc.collect()
 
         elapsed = time.perf_counter() - t0
         logger.info(
